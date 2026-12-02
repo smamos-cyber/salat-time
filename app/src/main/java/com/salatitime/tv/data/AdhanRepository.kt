@@ -66,6 +66,7 @@ object AdhanRepository {
      */
     fun ensureBundledDefault(ctx: Context) {
         val sp = sp(ctx)
+        ensureBundledExtras(ctx)
         if (sp.getBoolean("bundledAdhanAdded", false)) return
         try {
             val out = File(dir(ctx), "$BUNDLED_ID.mp3")
@@ -84,6 +85,34 @@ object AdhanRepository {
     }
 
     const val BUNDLED_ID = "bundled-adhan"
+
+    /** Adhans supplémentaires intégrés à l'appli (téléchargés depuis assabile.com à la compilation). */
+    private val BUNDLED_EXTRAS = listOf(
+        Triple("bundled-basset-1", "AbdulBasset Abd Samad", com.salatitime.tv.R.raw.adhan_basset_1),
+        Triple("bundled-basset-2", "AbdulBasset Abd Samad (2)", com.salatitime.tv.R.raw.adhan_basset_2),
+        Triple("bundled-albanna", "Mahmoud Ali Albanna (Égypte)", com.salatitime.tv.R.raw.adhan_albanna),
+        Triple("bundled-kamel", "Kamel Mouhamed (Maroc)", com.salatitime.tv.R.raw.adhan_kamel),
+        Triple("bundled-walid", "Walid Mahsasse (Algérie)", com.salatitime.tv.R.raw.adhan_walid),
+    )
+
+    /**
+     * Ajoute une seule fois chaque adhan intégré à la bibliothèque (aussi après une mise à jour).
+     * Un adhan supprimé par l'utilisateur n'est pas réajouté. Le son par défaut n'est pas modifié.
+     */
+    @Synchronized
+    private fun ensureBundledExtras(ctx: Context) {
+        val sp = sp(ctx)
+        for ((id, name, res) in BUNDLED_EXTRAS) {
+            val flag = "bundled_$id"
+            if (sp.getBoolean(flag, false)) continue
+            try {
+                val out = File(dir(ctx), "$id.mp3")
+                ctx.resources.openRawResource(res).use { input -> out.outputStream().use { input.copyTo(it) } }
+                if (list(ctx).none { it.id == id }) save(ctx, list(ctx) + AdhanSound(id, name, out.name, "intégré"))
+                sp.edit().putBoolean(flag, true).apply()
+            } catch (_: Exception) { }
+        }
+    }
 
     private fun register(ctx: Context, name: String, file: File, source: String): AdhanSound {
         val sound = AdhanSound(file.nameWithoutExtension, name.ifBlank { "Adhan" }, file.name, source)

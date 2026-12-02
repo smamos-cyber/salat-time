@@ -19,6 +19,8 @@ Application Android TV (Kotlin) qui affiche les horaires de prière selon votre 
   - coller un **lien YouTube** : seul l'audio est extrait et enregistré dans l'appli (lecture hors-ligne, sans vidéo ni pub) ;
   - lien direct vers un MP3 ;
   - un adhan intégré à l'application (islamcan.com – azan1), utilisé par défaut dès l'installation ;
+  - cinq autres adhans intégrés (assabile.com) : AbdulBasset Abd Samad (deux versions), Mahmoud Ali Albanna (Égypte),
+    Kamel Mouhamed (Maroc), Walid Mahsasse (Algérie) ;
   - un adhan par défaut au choix + un adhan spécifique possible pour Fajr (ou n'importe quelle prière).
 - **Allumer la TV pour l'adhan** : si la TV est en veille à l'heure de la prière, l'appli rallume l'écran puis joue l'adhan
   (réglable : non / adhan seulement / adhan et notifications, avec un bouton de test). Nécessite le « démarrage rapide »

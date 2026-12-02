@@ -28,10 +28,19 @@ jobs:
           pip install --quiet pillow
           python3 tools/make_icons.py app/src/main/res
 
-      - name: Télécharger l'adhan intégré par défaut
+      - name: Télécharger les adhans intégrés
         run: |
           mkdir -p app/src/main/res/raw
           curl -fL --retry 3 -A "Mozilla/5.0" -o app/src/main/res/raw/adhan_default.mp3 https://www.islamcan.com/audio/adhan/azan1.mp3
+          # Adhans supplémentaires (assabile.com)
+          B=https://media.assabile.com/assabile/adhan_3435370
+          curl -fL --retry 3 -A "Mozilla/5.0" -o app/src/main/res/raw/adhan_basset_1.mp3 $B/566852c1d145.mp3
+          curl -fL --retry 3 -A "Mozilla/5.0" -o app/src/main/res/raw/adhan_basset_2.mp3 $B/d336be9b95d7.mp3
+          curl -fL --retry 3 -A "Mozilla/5.0" -o app/src/main/res/raw/adhan_albanna.mp3 $B/48f9d6984758.mp3
+          curl -fL --retry 3 -A "Mozilla/5.0" -o app/src/main/res/raw/adhan_kamel.mp3 $B/dedbc7c0f60c.mp3
+          curl -fL --retry 3 -A "Mozilla/5.0" -o app/src/main/res/raw/adhan_walid.mp3 $B/c2f99053fed8.mp3
+          # Vérifie que ce sont bien des fichiers audio (et non une page d'erreur)
+          for f in app/src/main/res/raw/*.mp3; do file "$f"; file -b --mime-type "$f" | grep -qE "audio|octet-stream" || { echo "Pas un MP3 : $f"; exit 1; }; done
           ls -la app/src/main/res/raw
 
       - name: Télécharger les fonds d'écran (Wikimedia Commons)
